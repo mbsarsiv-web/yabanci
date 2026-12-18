@@ -2,8 +2,11 @@ name: Gunluk Yabanci Oranlari Guncelle
 
 on:
   schedule:
-    # Hafta ici her gun TR saatiyle 21:00'de (UTC 18:00) calisir
+    # Hafta ici TR saatiyle 21:00, 00:00, 09:00 ve 12:00'de (UTC 18, 21, 06, 09) calisir
     - cron: '0 18 * * 1-5'
+    - cron: '0 21 * * 1-5'
+    - cron: '0 6 * * 1-5'
+    - cron: '0 9 * * 1-5'
   workflow_dispatch:
 
 permissions:
