@@ -50,7 +50,7 @@
     .data-table { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 350px; }
     .data-table th, .data-table td { padding: 15px 12px; text-align: center; border-bottom: 1px solid #e2e8f0; }
     .data-table th { position: sticky; top: 0; z-index: 2; background-color: #f8fafc; color: #1e3a8a; border-bottom: 2px solid #cbd5e1; font-size: 15px; text-align: center; white-space: nowrap; }
-    .data-table tr:hover { background-color: #f1f5f9; }
+    .data-table tr:hover, .data-table tbody tr:focus { background-color: #fef3c7; outline: 3px solid #f59e0b; outline-offset: -3px; }
     .text-green { color: #15803d; font-weight: bold; }
     .text-red { color: #b91c1c; font-weight: bold; }
     
@@ -395,6 +395,7 @@
       var isaret = fark > 0 ? '+' : '';
       
       var tr = document.createElement('tr');
+      tr.tabIndex = 0;
       tr.innerHTML = '<td><strong>' + item.kod + '</strong></td>' +
                      '<td>%' + bas.toFixed(2) + '</td>' +
                      '<td>%' + bit.toFixed(2) + '</td>' +
