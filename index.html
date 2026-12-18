@@ -177,8 +177,8 @@
 </div>
 
 <script>
-  // Canlı veriler her gün Google Apps Script API üzerinden otomatik güncellenir
-  const API_URL = "https://script.google.com/macros/s/AKfycbzJBnIluliiPToCQH-2P_ZctePdr5y3EVVqzjNRjjivTZ3FagMMDheCDOTn_dKGmS_O1A/exec";
+  // Veriler GitHub Actions ile her gün güncellenen data.json dosyasından okunur
+  var tumVeri = null;
 
   var globalTarihler = []; 
   var aylarVerisi = {}; 
@@ -194,13 +194,14 @@
   };
 
   window.onload = function() {
-    fetch(API_URL + "?islem=getFiltreElemanlari")
-      .then(response => response.json())
-      .then(res => {
-        if (res.durum !== "basarili") throw new Error(res.mesaj);
-        
-        var data = res.veri;
-        if(data.hisseler.length === 0) { hataGoster("Tabloda henüz veri yok."); return; }
+    fetch('data.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error("data.json yüklenemedi (" + response.status + ")");
+        return response.json();
+      })
+      .then(data => {
+        tumVeri = data;
+        if(!data.hisseler || data.hisseler.length === 0) { hataGoster("Tabloda henüz veri yok."); return; }
         
         globalTarihler = data.tarihler; 
         
@@ -310,78 +311,75 @@
     document.getElementById('errorBox').style.display = 'none';
     document.getElementById('tableContainer').style.display = 'none'; 
     document.getElementById('resultCard').style.display = 'none';
-    document.getElementById('loadingSorgu').style.display = 'block';
     
+    if (!tumVeri || !tumVeri.oranlar) { hataGoster("Veriler henüz yüklenmedi."); return; }
+
     var tarihler = tarihSirasiniDuzenleVeGetir();
     var hisse = document.getElementById('hisseSelect').value;
     
-    var url = API_URL + "?islem=hisseAnaliziYap&hisse=" + encodeURIComponent(hisse) + 
-              "&baslangic=" + encodeURIComponent(tarihler.basTarih) + 
-              "&bitis=" + encodeURIComponent(tarihler.bitTarih);
+    var basMap = tumVeri.oranlar[tarihler.basTarih] || {};
+    var bitMap = tumVeri.oranlar[tarihler.bitTarih] || {};
+    var basOran = basMap[hisse] !== undefined ? basMap[hisse] : null;
+    var bitOran = bitMap[hisse] !== undefined ? bitMap[hisse] : null;
 
-    fetch(url)
-      .then(response => response.json())
-      .then(res => {
-        document.getElementById('loadingSorgu').style.display = 'none';
-        if (res.durum !== "basarili") throw new Error(res.mesaj);
-        
-        var data = res.veri;
-        if (!data || (data.baslangicOran === null && data.bitisOran === null)) { hataGoster("Seçilen tarihlerde kayıt bulunamadı."); return; }
-        
-        document.getElementById('resHisseAdi').textContent = hisse + " (" + tarihler.basTarih + " - " + tarihler.bitTarih + ")";
-        document.getElementById('resBasFiyat').textContent = data.baslangicFiyat ? data.baslangicFiyat.toFixed(2) + " TL" : "Yok";
-        document.getElementById('resBitFiyat').textContent = data.bitisFiyat ? data.bitisFiyat.toFixed(2) + " TL" : "Yok";
-        
-        document.getElementById('resBasOran').textContent = "%" + (data.baslangicOran ? (data.baslangicOran * 100).toFixed(2) : "0.00");
-        document.getElementById('resBitOran').textContent = "%" + (data.bitisOran ? (data.bitisOran * 100).toFixed(2) : "0.00");
-        
-        var netFark = ((data.bitisOran || 0) - (data.baslangicOran || 0)) * 100;
-        document.getElementById('resMutlakDegisim').textContent = (netFark >= 0 ? "+" : "") + netFark.toFixed(2) + " Puan";
-        
-        var badge = document.getElementById('finalBadge');
-        badge.className = "final-badge " + (netFark > 0 ? 'badge-success' : (netFark < 0 ? 'badge-danger' : 'badge-neutral'));
-        badge.textContent = netFark > 0 ? "YABANCI GİRİŞİ: +" + netFark.toFixed(2) + "%" : (netFark < 0 ? "YABANCI ÇIKIŞI: " + netFark.toFixed(2) + "%" : "DEĞİŞİM YOK");
-        
-        document.getElementById('resultCard').style.display = 'block';
-      })
-      .catch(error => {
-        document.getElementById('loadingSorgu').style.display = 'none';
-        hataGoster("Hata: " + error.message);
-      });
+    if (basOran === null && bitOran === null) { hataGoster("Seçilen tarihlerde kayıt bulunamadı."); return; }
+    
+    var basFiyatMap = (tumVeri.fiyatlar && tumVeri.fiyatlar[tarihler.basTarih]) || {};
+    var bitFiyatMap = (tumVeri.fiyatlar && tumVeri.fiyatlar[tarihler.bitTarih]) || {};
+    var basFiyat = basFiyatMap[hisse] !== undefined ? basFiyatMap[hisse] : null;
+    var bitFiyat = bitFiyatMap[hisse] !== undefined ? bitFiyatMap[hisse] : null;
+
+    document.getElementById('resHisseAdi').textContent = hisse + " (" + tarihler.basTarih + " - " + tarihler.bitTarih + ")";
+    document.getElementById('resBasFiyat').textContent = basFiyat !== null ? basFiyat.toFixed(2) + " TL" : "Yok";
+    document.getElementById('resBitFiyat').textContent = bitFiyat !== null ? bitFiyat.toFixed(2) + " TL" : "Yok";
+    
+    document.getElementById('resBasOran').textContent = "%" + (basOran !== null ? (basOran * 100).toFixed(2) : "0.00");
+    document.getElementById('resBitOran').textContent = "%" + (bitOran !== null ? (bitOran * 100).toFixed(2) : "0.00");
+    
+    var netFark = ((bitOran || 0) - (basOran || 0)) * 100;
+    document.getElementById('resMutlakDegisim').textContent = (netFark >= 0 ? "+" : "") + netFark.toFixed(2) + " Puan";
+    
+    var badge = document.getElementById('finalBadge');
+    badge.className = "final-badge " + (netFark > 0 ? 'badge-success' : (netFark < 0 ? 'badge-danger' : 'badge-neutral'));
+    badge.textContent = netFark > 0 ? "YABANCI GİRİŞİ: +" + netFark.toFixed(2) + "%" : (netFark < 0 ? "YABANCI ÇIKIŞI: " + netFark.toFixed(2) + "%" : "DEĞİŞİM YOK");
+    
+    document.getElementById('resultCard').style.display = 'block';
   }
 
   function topluTetikle() {
     document.getElementById('errorBox').style.display = 'none';
     document.getElementById('resultCard').style.display = 'none'; 
     document.getElementById('tableContainer').style.display = 'none';
-    document.getElementById('loadingSorgu').style.display = 'block';
     
-    var tarihler = tarihSirasiniDuzenleVeGetir();
-    
-    var url = API_URL + "?islem=topluAnalizYap" + 
-              "&baslangic=" + encodeURIComponent(tarihler.basTarih) + 
-              "&bitis=" + encodeURIComponent(tarihler.bitTarih);
+    if (!tumVeri || !tumVeri.oranlar) { hataGoster("Veriler henüz yüklenmedi."); return; }
 
-    fetch(url)
-      .then(response => response.json())
-      .then(res => {
-        document.getElementById('loadingSorgu').style.display = 'none';
-        if (res.durum !== "basarili") throw new Error(res.mesaj);
-        
-        var liste = res.veri;
-        if (!liste || liste.length === 0) { hataGoster("Seçilen tarihlerde piyasa verisi bulunamadı."); return; }
-        
-        sonSorguVerisi = liste;
-        aktifSiralama = { kolon: 'fark', yon: 'desc' };
-        ikonlariGuncelle();
-        tabloyuEkranaBas();
-        
-        document.getElementById('tableContainer').style.display = 'block';
-      })
-      .catch(error => {
-        document.getElementById('loadingSorgu').style.display = 'none';
-        hataGoster("Hata: " + error.message);
-      });
+    var tarihler = tarihSirasiniDuzenleVeGetir();
+    var basMap = tumVeri.oranlar[tarihler.basTarih] || {};
+    var bitMap = tumVeri.oranlar[tarihler.bitTarih] || {};
+
+    var liste = [];
+    tumVeri.hisseler.forEach(function(kod) {
+      if (basMap[kod] !== undefined || bitMap[kod] !== undefined) {
+        var bas = basMap[kod] !== undefined ? basMap[kod] : 0;
+        var bit = bitMap[kod] !== undefined ? bitMap[kod] : 0;
+        liste.push({
+          kod: kod,
+          baslangic: bas,
+          bitis: bit,
+          fark: bit - bas
+        });
+      }
+    });
+
+    if (liste.length === 0) { hataGoster("Seçilen tarihlerde piyasa verisi bulunamadı."); return; }
+
+    liste.sort(function(a, b) { return b.fark - a.fark; });
+    sonSorguVerisi = liste;
+    aktifSiralama = { kolon: 'fark', yon: 'desc' };
+    ikonlariGuncelle();
+    tabloyuEkranaBas();
+    
+    document.getElementById('tableContainer').style.display = 'block';
   }
   
   function tabloyuEkranaBas() {
