@@ -177,9 +177,9 @@
 </div>
 
 <script>
+  var RAW_BASE = 'https://raw.githubusercontent.com/mbsarsiv-web/yabanci/main/data/';
   var tumIndex = null;
   var yilCache = {};
-  var cacheBustKey = String(Date.now());
 
   var globalTarihler = []; 
   var aylarVerisi = {}; 
@@ -194,17 +194,26 @@
     "09":"Eylül", "10":"Ekim", "11":"Kasım", "12":"Aralık"
   };
 
-  window.onload = function() {
-    fetch('data/index.json?t=' + Date.now(), { cache: 'no-store' })
+  function veriDosyasiGetir(dosyaAdi) {
+    var sorgu = '?t=' + Date.now();
+    return fetch(RAW_BASE + dosyaAdi + sorgu, { cache: 'no-store' })
       .then(function(response) {
-        if (!response.ok) throw new Error("data/index.json yüklenemedi (" + response.status + ")");
+        if (!response.ok) throw new Error('raw ' + response.status);
         return response.json();
       })
+      .catch(function() {
+        return fetch('data/' + dosyaAdi + sorgu, { cache: 'no-store' })
+          .then(function(response) {
+            if (!response.ok) throw new Error('data/' + dosyaAdi + ' yüklenemedi (' + response.status + ')');
+            return response.json();
+          });
+      });
+  }
+
+  window.onload = function() {
+    veriDosyasiGetir('index.json')
       .then(function(data) {
         tumIndex = data;
-        if (data.guncelleme) {
-          cacheBustKey = encodeURIComponent(data.guncelleme);
-        }
         if (!data.hisseler || data.hisseler.length === 0 || !data.tarihler || data.tarihler.length === 0) {
           hataGoster("Tabloda henüz veri yok.");
           document.getElementById('loadingInit').style.display = 'none';
@@ -268,11 +277,7 @@
     if (yilCache[yil]) {
       return Promise.resolve(yilCache[yil]);
     }
-    return fetch('data/' + yil + '.json?v=' + cacheBustKey, { cache: 'no-store' })
-      .then(function(response) {
-        if (!response.ok) throw new Error(yil + " yılı verisi yüklenemedi (" + response.status + ")");
-        return response.json();
-      })
+    return veriDosyasiGetir(yil + '.json')
       .then(function(json) {
         var hisseIndex = {};
         var liste = json.hisseler || [];
