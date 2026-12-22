@@ -6,16 +6,16 @@
   <title>Yabancı Oranları Analiz Robotu</title>
   <style>
     * { box-sizing: border-box; font-family: 'Google Sans Text', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-    body { background-color: #f4f6f9; color: #333; padding: 20px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 880px; background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    h2 { text-align: center; color: #1e3a8a; margin-bottom: 20px; font-size: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    body { background-color: #f4f6f9; color: #1e293b; padding: 20px; display: flex; justify-content: center; font-weight: 600; }
+    .container { width: 100%; max-width: 960px; background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    h2 { text-align: center; color: #1e3a8a; margin-bottom: 20px; font-size: 24px; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
     
-    label { display: block; font-weight: 600; margin-bottom: 8px; color: #475569; font-size: 15px; }
+    label { display: block; font-weight: 700; margin-bottom: 8px; color: #334155; font-size: 15px; }
     
-    select { width: 100%; padding: 12px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background-color: #fff; font-size: 16px; color: #1e293b; outline: none; height: 50px; cursor: pointer; scroll-margin: 24px; }
+    select { width: 100%; padding: 12px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background-color: #fff; font-size: 16px; font-weight: 700; color: #0f172a; outline: none; height: 50px; cursor: pointer; scroll-margin: 24px; }
     select:focus, select:focus-visible { border-color: #2563eb; outline: 4px solid #f59e0b; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
     
-    .main-btn { width: 100%; padding: 15px; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; min-height: 55px; scroll-margin: 24px; }
+    .main-btn { width: 100%; padding: 15px; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 800; cursor: pointer; transition: 0.2s; margin-top: 10px; min-height: 55px; scroll-margin: 24px; }
     .btn-blue { background: #2563eb; }
     .btn-blue:hover, .btn-blue:focus, .btn-blue:focus-visible { background: #1d4ed8; outline: 4px solid #f59e0b; outline-offset: 2px; }
     .btn-green { background: #10b981; }
@@ -28,46 +28,46 @@
     .split-selects { display: flex; gap: 10px; }
     .split-selects select { flex: 1; }
     
-    .quick-actions { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-    .btn-quick { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 4px; font-size: clamp(11px, 1.35vw, 13px); font-weight: 600; cursor: pointer; transition: 0.2s; min-height: 46px; line-height: 1.2; text-align: center; scroll-margin: 24px; }
+    .quick-actions { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+    .btn-quick { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 4px; font-size: clamp(11px, 1.25vw, 13px); font-weight: 700; cursor: pointer; transition: 0.2s; min-height: 46px; line-height: 1.2; text-align: center; scroll-margin: 24px; }
     .btn-quick:hover, .btn-quick:focus, .btn-quick:focus-visible { background: #cbd5e1; border-color: #94a3b8; outline: 4px solid #f59e0b; outline-offset: 2px; }
     
-    .loading { text-align: center; font-weight: 600; color: #2563eb; margin: 15px 0; display: none; font-size: 18px; }
-    .error-msg { color: #b91c1c; background: #fee2e2; padding: 15px; border-radius: 8px; font-weight: 500; text-align: center; margin-top: 15px; display: none; }
+    .loading { text-align: center; font-weight: 700; color: #2563eb; margin: 15px 0; display: none; font-size: 18px; }
+    .error-msg { color: #b91c1c; background: #fee2e2; padding: 15px; border-radius: 8px; font-weight: 700; text-align: center; margin-top: 15px; display: none; }
     
     .result-card { margin-top: 25px; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: none; }
-    .result-header { background: #f8fafc; padding: 15px; font-weight: bold; font-size: 18px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; text-align: center; }
+    .result-header { background: #f8fafc; padding: 15px; font-weight: 800; font-size: 18px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; text-align: center; }
     .result-body { padding: 20px; }
     .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; font-size: 16px; }
-    .metric-name { color: #64748b; font-weight: 500; }
-    .metric-value { font-weight: 600; color: #1e293b; }
-    .final-badge { text-align: center; padding: 18px; margin-top: 15px; border-radius: 8px; font-weight: bold; font-size: 20px; }
+    .metric-name { color: #475569; font-weight: 700; }
+    .metric-value { font-weight: 800; color: #0f172a; }
+    .final-badge { text-align: center; padding: 18px; margin-top: 15px; border-radius: 8px; font-weight: 800; font-size: 20px; }
     .badge-success { background-color: #dcfce7; color: #15803d; }
     .badge-danger { background-color: #fee2e2; color: #b91c1c; }
-    .badge-neutral { background-color: #f1f5f9; color: #475569; }
+    .badge-neutral { background-color: #f1f5f9; color: #334155; }
 
     .table-container { display: none; margin-top: 16px; border: 1px solid #e2e8f0; border-radius: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .data-table { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 350px; }
-    .data-table th, .data-table td { padding: 12px 10px; text-align: center; border-bottom: 1px solid #e2e8f0; }
-    .data-table th { position: sticky; top: 0; z-index: 2; background-color: #f8fafc; color: #1e3a8a; border-bottom: 2px solid #cbd5e1; font-size: 14px; padding: 10px 8px; text-align: center; white-space: nowrap; }
+    .data-table th, .data-table td { padding: 12px 10px; text-align: center; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+    .data-table th { position: sticky; top: 0; z-index: 2; background-color: #f8fafc; color: #1e3a8a; border-bottom: 2px solid #cbd5e1; font-size: 14px; font-weight: 800; padding: 10px 8px; text-align: center; white-space: nowrap; }
     .data-table tr:hover, .data-table tbody tr:focus { background-color: #fef3c7; outline: 3px solid #f59e0b; outline-offset: -3px; }
-    .text-green { color: #15803d; font-weight: bold; }
-    .text-red { color: #b91c1c; font-weight: bold; }
+    .text-green { color: #15803d; font-weight: 800; }
+    .text-red { color: #b91c1c; font-weight: 800; }
     
     .sortable { cursor: pointer; user-select: none; transition: 0.2s; position: relative; scroll-margin: 24px; }
     .sortable:hover, .sortable:focus, .sortable:focus-visible { background-color: #e2e8f0; color: #2563eb; outline: 3px solid #f59e0b; outline-offset: -3px; }
-    .sort-icon { font-size: 14px; margin-left: 5px; display: inline-block; width: 15px; }
+    .sort-icon { font-size: 14px; margin-left: 5px; display: inline-block; width: 15px; font-weight: 800; }
     .sort-active { color: #2563eb; }
     
     /* TV / Geniş Ekran (10-foot UI) */
     @media (min-width: 1200px) {
       body { padding: 32px; }
-      .container { max-width: 1160px; padding: 36px; }
+      .container { max-width: 1240px; padding: 36px; }
       h2 { font-size: 30px; margin-bottom: 24px; }
       label { font-size: 18px; }
       select, .main-btn { height: 60px; font-size: 20px; }
       .quick-actions { gap: 8px; }
-      .btn-quick { font-size: 15px; min-height: 54px; padding: 10px 6px; white-space: nowrap; }
+      .btn-quick { font-size: 14px; min-height: 54px; padding: 10px 4px; white-space: nowrap; }
       .data-table { font-size: 19px; }
       .data-table th { font-size: 16px; padding: 12px 10px; }
       .data-table td { padding: 12px 10px; }
@@ -83,7 +83,6 @@
       .filter-panel { padding: 14px; }
       .date-row { flex-direction: column; gap: 14px; }
       .quick-actions { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .quick-actions .btn-quick:last-child { grid-column: 1 / -1; }
       .btn-quick { font-size: 14px; min-height: 48px; padding: 10px 6px; }
       .main-btn { font-size: 16px; min-height: 52px; }
       
@@ -132,6 +131,7 @@
       <div class="quick-actions">
         <button class="btn-quick" onclick="hizliTarihSecVeTara('1g')">Dünden Bugüne</button>
         <button class="btn-quick" onclick="hizliTarihSecVeTara('1h')">1 Hafta</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('15g')">15 Gün</button>
         <button class="btn-quick" onclick="hizliTarihSecVeTara('1a')">1 Ay</button>
         <button class="btn-quick" onclick="hizliTarihSecVeTara('3a')">3 Ay</button>
         <button class="btn-quick" onclick="hizliTarihSecVeTara('6a')">6 Ay</button>
@@ -141,7 +141,7 @@
     </div>
     
     <!-- HİSSE SAYACI -->
-    <div id="hisseSayaci" style="text-align: center; color: #475569; font-size: 14px; margin-bottom: 12px; font-weight: 600;">
+    <div id="hisseSayaci" style="text-align: center; color: #334155; font-size: 14px; margin-bottom: 12px; font-weight: 700;">
       Sistemde işlenen hisse sayısı yükleniyor...
     </div>
     
@@ -312,6 +312,10 @@
     return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
   }
 
+  function gunGeriGit(dateObj, gunSayisi) {
+    return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() - gunSayisi);
+  }
+
   function ayGeriGit(dateObj, aySayisi) {
     var hedef = new Date(dateObj.getFullYear(), dateObj.getMonth() - aySayisi, 1);
     var maxGun = new Date(hedef.getFullYear(), hedef.getMonth() + 1, 0).getDate();
@@ -362,6 +366,8 @@
       hedefBaslangicIndex = Math.max(0, enGuncelIndex - 1);
     } else if (aralikKodu === '1h') {
       hedefBaslangicIndex = Math.max(0, enGuncelIndex - 5);
+    } else if (aralikKodu === '15g') {
+      hedefBaslangicIndex = enYakinTarihIndexBul(gunGeriGit(sonDate, 15));
     } else if (aralikKodu === '1a') {
       hedefBaslangicIndex = enYakinTarihIndexBul(ayGeriGit(sonDate, 1));
     } else if (aralikKodu === '3a') {
