@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: 'Google Sans Text', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
     body { background-color: #f4f6f9; color: #333; padding: 20px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 800px; background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .container { width: 100%; max-width: 880px; background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     h2 { text-align: center; color: #1e3a8a; margin-bottom: 20px; font-size: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
     
     label { display: block; font-weight: 600; margin-bottom: 8px; color: #475569; font-size: 15px; }
@@ -28,8 +28,8 @@
     .split-selects { display: flex; gap: 10px; }
     .split-selects select { flex: 1; }
     
-    .quick-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-    .btn-quick { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; min-height: 48px; line-height: 1.2; scroll-margin: 24px; }
+    .quick-actions { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .btn-quick { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 4px; font-size: clamp(11px, 1.35vw, 13px); font-weight: 600; cursor: pointer; transition: 0.2s; min-height: 46px; line-height: 1.2; text-align: center; scroll-margin: 24px; }
     .btn-quick:hover, .btn-quick:focus, .btn-quick:focus-visible { background: #cbd5e1; border-color: #94a3b8; outline: 4px solid #f59e0b; outline-offset: 2px; }
     
     .loading { text-align: center; font-weight: 600; color: #2563eb; margin: 15px 0; display: none; font-size: 18px; }
@@ -62,11 +62,12 @@
     /* TV / Geniş Ekran (10-foot UI) */
     @media (min-width: 1200px) {
       body { padding: 32px; }
-      .container { max-width: 1120px; padding: 36px; }
+      .container { max-width: 1160px; padding: 36px; }
       h2 { font-size: 30px; margin-bottom: 24px; }
       label { font-size: 18px; }
       select, .main-btn { height: 60px; font-size: 20px; }
-      .btn-quick { font-size: 16px; min-height: 54px; }
+      .quick-actions { gap: 8px; }
+      .btn-quick { font-size: 15px; min-height: 54px; padding: 10px 6px; white-space: nowrap; }
       .data-table { font-size: 19px; }
       .data-table th { font-size: 16px; padding: 12px 10px; }
       .data-table td { padding: 12px 10px; }
@@ -82,6 +83,7 @@
       .filter-panel { padding: 14px; }
       .date-row { flex-direction: column; gap: 14px; }
       .quick-actions { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .quick-actions .btn-quick:last-child { grid-column: 1 / -1; }
       .btn-quick { font-size: 14px; min-height: 48px; padding: 10px 6px; }
       .main-btn { font-size: 16px; min-height: 52px; }
       
@@ -128,12 +130,13 @@
       </div>
       
       <div class="quick-actions">
-        <button class="btn-quick" onclick="hizliTarihSecVeTara(1)">Dünden Bugüne</button>
-        <button class="btn-quick" onclick="hizliTarihSecVeTara(5)">Son 1 Hafta</button>
-        <button class="btn-quick" onclick="hizliTarihSecVeTara(15)">Son 15 Gün</button>
-        <button class="btn-quick" onclick="hizliTarihSecVeTara(22)">Son 1 Ay</button>
-        <button class="btn-quick" onclick="hizliTarihSecVeTara(65)">Son 3 Ay</button>
-        <button class="btn-quick" onclick="hizliTarihSecVeTara(999)">Tüm Zamanlar</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('1g')">Dünden Bugüne</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('1h')">1 Hafta</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('1a')">1 Ay</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('3a')">3 Ay</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('6a')">6 Ay</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('1y')">1 Yıl</button>
+        <button class="btn-quick" onclick="hizliTarihSecVeTara('tum')">Tüm Zamanlar</button>
       </div>
     </div>
     
@@ -258,7 +261,7 @@
         
         ayDegisti('bas');
         ayDegisti('bit');
-        arayuzTarihSec(1);
+        arayuzTarihSec('1g');
 
         document.getElementById('loadingInit').style.display = 'none';
         document.getElementById('mainForm').style.display = 'block';
@@ -304,6 +307,28 @@
     return (val !== undefined && val !== null) ? Number(val) : null;
   }
 
+  function tarihToDate(str) {
+    var p = str.split('.');
+    return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+  }
+
+  function ayGeriGit(dateObj, aySayisi) {
+    var hedef = new Date(dateObj.getFullYear(), dateObj.getMonth() - aySayisi, 1);
+    var maxGun = new Date(hedef.getFullYear(), hedef.getMonth() + 1, 0).getDate();
+    hedef.setDate(Math.min(dateObj.getDate(), maxGun));
+    return hedef;
+  }
+
+  function enYakinTarihIndexBul(hedefDate) {
+    var hedefTime = hedefDate.getTime();
+    for (var i = globalTarihler.length - 1; i >= 0; i--) {
+      if (tarihToDate(globalTarihler[i]).getTime() <= hedefTime) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
   function ayDegisti(tip) {
     var secilenAy = document.getElementById(tip + 'Ay').value;
     var gunSelect = document.getElementById(tip + 'Gun');
@@ -326,22 +351,35 @@
     document.getElementById(tip + 'Gun').value = hedefTarihStr; 
   }
 
-  function arayuzTarihSec(gunSayisi) {
+  function arayuzTarihSec(aralikKodu) {
     if (globalTarihler.length === 0) return;
     
     var enGuncelIndex = globalTarihler.length - 1;
+    var sonDate = tarihToDate(globalTarihler[enGuncelIndex]);
     var hedefBaslangicIndex = 0;
     
-    if (gunSayisi !== 999) {
-        hedefBaslangicIndex = Math.max(0, enGuncelIndex - gunSayisi);
+    if (aralikKodu === '1g') {
+      hedefBaslangicIndex = Math.max(0, enGuncelIndex - 1);
+    } else if (aralikKodu === '1h') {
+      hedefBaslangicIndex = Math.max(0, enGuncelIndex - 5);
+    } else if (aralikKodu === '1a') {
+      hedefBaslangicIndex = enYakinTarihIndexBul(ayGeriGit(sonDate, 1));
+    } else if (aralikKodu === '3a') {
+      hedefBaslangicIndex = enYakinTarihIndexBul(ayGeriGit(sonDate, 3));
+    } else if (aralikKodu === '6a') {
+      hedefBaslangicIndex = enYakinTarihIndexBul(ayGeriGit(sonDate, 6));
+    } else if (aralikKodu === '1y') {
+      hedefBaslangicIndex = enYakinTarihIndexBul(ayGeriGit(sonDate, 12));
+    } else {
+      hedefBaslangicIndex = 0;
     }
     
     kutulariAyarla('bas', globalTarihler[hedefBaslangicIndex]);
     kutulariAyarla('bit', globalTarihler[enGuncelIndex]);
   }
 
-  function hizliTarihSecVeTara(gunSayisi) {
-    arayuzTarihSec(gunSayisi);
+  function hizliTarihSecVeTara(aralikKodu) {
+    arayuzTarihSec(aralikKodu);
   }
 
   function tarihSirasiniDuzenleVeGetir() {
