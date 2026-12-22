@@ -6,89 +6,95 @@
   <title>Yabancı Oranları Analiz Robotu</title>
   <style>
     * { box-sizing: border-box; font-family: 'Google Sans Text', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-    body { background-color: #f4f6f9; color: #1e293b; padding: 20px; display: flex; justify-content: center; font-weight: 600; }
-    .container { width: 100%; max-width: 960px; background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    h2 { text-align: center; color: #1e3a8a; margin-bottom: 20px; font-size: 24px; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    body { background-color: #f4f6f9; color: #1e293b; padding: 12px; display: flex; justify-content: center; font-weight: 600; }
+    .container { width: 100%; max-width: 980px; background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    h2 { text-align: center; color: #1e3a8a; margin-bottom: 14px; font-size: 26px; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
     
-    label { display: block; font-weight: 700; margin-bottom: 8px; color: #334155; font-size: 15px; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; color: #334155; font-size: 16px; }
     
-    select { width: 100%; padding: 12px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background-color: #fff; font-size: 16px; font-weight: 700; color: #0f172a; outline: none; height: 50px; cursor: pointer; scroll-margin: 24px; }
+    select { width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background-color: #fff; font-size: 17px; font-weight: 700; color: #0f172a; outline: none; height: 42px; cursor: pointer; scroll-margin: 24px; }
     select:focus, select:focus-visible { border-color: #2563eb; outline: 4px solid #f59e0b; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
     
-    .main-btn { width: 100%; padding: 15px; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 800; cursor: pointer; transition: 0.2s; margin-top: 10px; min-height: 55px; scroll-margin: 24px; }
+    .main-btn { width: 100%; padding: 10px; color: white; border: none; border-radius: 8px; font-size: 19px; font-weight: 800; cursor: pointer; transition: 0.2s; margin-top: 8px; min-height: 46px; scroll-margin: 24px; }
     .btn-blue { background: #2563eb; }
     .btn-blue:hover, .btn-blue:focus, .btn-blue:focus-visible { background: #1d4ed8; outline: 4px solid #f59e0b; outline-offset: 2px; }
     .btn-green { background: #10b981; }
     .btn-green:hover, .btn-green:focus, .btn-green:focus-visible { background: #059669; outline: 4px solid #f59e0b; outline-offset: 2px; }
     
-    .filter-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-    .date-row { display: flex; gap: 14px; margin-bottom: 12px; }
+    .filter-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .date-row { display: flex; gap: 10px; margin-bottom: 8px; }
     .date-col { flex: 1; }
     
-    .split-selects { display: flex; gap: 10px; }
+    .split-selects { display: flex; gap: 6px; }
     .split-selects select { flex: 1; }
     
-    .quick-actions { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-    .btn-quick { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 4px; font-size: clamp(11px, 1.25vw, 13px); font-weight: 700; cursor: pointer; transition: 0.2s; min-height: 46px; line-height: 1.2; text-align: center; scroll-margin: 24px; }
+    .quick-actions { display: flex; flex-wrap: nowrap; gap: 5px; }
+    .btn-quick { flex: 1 1 auto; background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 6px; font-size: clamp(13px, 1.55vw, 16px); font-weight: 700; cursor: pointer; transition: 0.2s; min-height: 36px; line-height: 1.1; text-align: center; white-space: nowrap; scroll-margin: 24px; }
     .btn-quick:hover, .btn-quick:focus, .btn-quick:focus-visible { background: #cbd5e1; border-color: #94a3b8; outline: 4px solid #f59e0b; outline-offset: 2px; }
+
+    .stock-counter { text-align: center; color: #334155; font-size: 15px; margin-bottom: 8px; font-weight: 700; }
     
-    .loading { text-align: center; font-weight: 700; color: #2563eb; margin: 15px 0; display: none; font-size: 18px; }
-    .error-msg { color: #b91c1c; background: #fee2e2; padding: 15px; border-radius: 8px; font-weight: 700; text-align: center; margin-top: 15px; display: none; }
+    .loading { text-align: center; font-weight: 700; color: #2563eb; margin: 12px 0; display: none; font-size: 19px; }
+    .error-msg { color: #b91c1c; background: #fee2e2; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 16px; text-align: center; margin-top: 12px; display: none; }
     
-    .result-card { margin-top: 25px; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: none; }
-    .result-header { background: #f8fafc; padding: 15px; font-weight: 800; font-size: 18px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; text-align: center; }
-    .result-body { padding: 20px; }
-    .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; font-size: 16px; }
+    .result-card { margin-top: 16px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: none; }
+    .result-header { background: #f8fafc; padding: 10px 14px; font-weight: 800; font-size: 19px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; text-align: center; }
+    .result-body { padding: 14px; }
+    .result-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 17px; }
     .metric-name { color: #475569; font-weight: 700; }
     .metric-value { font-weight: 800; color: #0f172a; }
-    .final-badge { text-align: center; padding: 18px; margin-top: 15px; border-radius: 8px; font-weight: 800; font-size: 20px; }
+    .final-badge { text-align: center; padding: 12px; margin-top: 12px; border-radius: 8px; font-weight: 800; font-size: 21px; }
     .badge-success { background-color: #dcfce7; color: #15803d; }
     .badge-danger { background-color: #fee2e2; color: #b91c1c; }
     .badge-neutral { background-color: #f1f5f9; color: #334155; }
 
-    .table-container { display: none; margin-top: 16px; border: 1px solid #e2e8f0; border-radius: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 350px; }
-    .data-table th, .data-table td { padding: 12px 10px; text-align: center; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
-    .data-table th { position: sticky; top: 0; z-index: 2; background-color: #f8fafc; color: #1e3a8a; border-bottom: 2px solid #cbd5e1; font-size: 14px; font-weight: 800; padding: 10px 8px; text-align: center; white-space: nowrap; }
+    .table-container { display: none; margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 17px; min-width: 350px; }
+    .data-table th, .data-table td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+    .data-table th { position: sticky; top: 0; z-index: 2; background-color: #f8fafc; color: #1e3a8a; border-bottom: 2px solid #cbd5e1; font-size: 15px; font-weight: 800; padding: 8px 6px; text-align: center; white-space: nowrap; }
     .data-table tr:hover, .data-table tbody tr:focus { background-color: #fef3c7; outline: 3px solid #f59e0b; outline-offset: -3px; }
     .text-green { color: #15803d; font-weight: 800; }
     .text-red { color: #b91c1c; font-weight: 800; }
     
     .sortable { cursor: pointer; user-select: none; transition: 0.2s; position: relative; scroll-margin: 24px; }
     .sortable:hover, .sortable:focus, .sortable:focus-visible { background-color: #e2e8f0; color: #2563eb; outline: 3px solid #f59e0b; outline-offset: -3px; }
-    .sort-icon { font-size: 14px; margin-left: 5px; display: inline-block; width: 15px; font-weight: 800; }
+    .sort-icon { font-size: 15px; margin-left: 4px; display: inline-block; width: 15px; font-weight: 800; }
     .sort-active { color: #2563eb; }
     
     /* TV / Geniş Ekran (10-foot UI) */
     @media (min-width: 1200px) {
-      body { padding: 32px; }
-      .container { max-width: 1240px; padding: 36px; }
-      h2 { font-size: 30px; margin-bottom: 24px; }
-      label { font-size: 18px; }
-      select, .main-btn { height: 60px; font-size: 20px; }
-      .quick-actions { gap: 8px; }
-      .btn-quick { font-size: 14px; min-height: 54px; padding: 10px 4px; white-space: nowrap; }
-      .data-table { font-size: 19px; }
-      .data-table th { font-size: 16px; padding: 12px 10px; }
-      .data-table td { padding: 12px 10px; }
-      .result-row { font-size: 19px; padding: 14px 0; }
-      .final-badge { font-size: 24px; }
+      body { padding: 16px; }
+      .container { max-width: 1240px; padding: 20px; }
+      h2 { font-size: 32px; margin-bottom: 16px; }
+      label { font-size: 19px; }
+      select { height: 48px; font-size: 21px; padding: 6px 12px; }
+      .main-btn { min-height: 50px; padding: 10px; font-size: 22px; }
+      .quick-actions { gap: 6px; }
+      .btn-quick { font-size: 18px; min-height: 40px; padding: 6px 8px; }
+      .stock-counter { font-size: 18px; }
+      .data-table { font-size: 21px; }
+      .data-table th { font-size: 18px; padding: 10px 8px; }
+      .data-table td { padding: 9px 8px; }
+      .result-header { font-size: 22px; }
+      .result-row { font-size: 21px; padding: 10px 0; }
+      .final-badge { font-size: 26px; padding: 14px; }
     }
 
     /* Mobil Ekranlar */
     @media (max-width: 600px) {
-      body { padding: 10px; }
-      .container { padding: 16px; border-radius: 10px; }
-      h2 { font-size: 20px; margin-bottom: 16px; }
-      .filter-panel { padding: 14px; }
-      .date-row { flex-direction: column; gap: 14px; }
-      .quick-actions { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .btn-quick { font-size: 14px; min-height: 48px; padding: 10px 6px; }
-      .main-btn { font-size: 16px; min-height: 52px; }
+      body { padding: 8px; }
+      .container { padding: 12px; border-radius: 8px; }
+      h2 { font-size: 22px; margin-bottom: 12px; }
+      .filter-panel { padding: 10px; }
+      .date-row { flex-direction: column; gap: 10px; }
+      .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .btn-quick { font-size: 16px; min-height: 40px; padding: 6px 4px; }
+      .main-btn { font-size: 17px; min-height: 44px; padding: 8px; }
+      .stock-counter { font-size: 14px; }
       
-      .data-table { font-size: 14px; }
-      .data-table th, .data-table td { padding: 10px 6px; }
-      .data-table th { font-size: 13px; }
+      .data-table { font-size: 15px; }
+      .data-table th, .data-table td { padding: 8px 4px; }
+      .data-table th { font-size: 14px; }
       .sort-icon { margin-left: 2px; width: 12px; }
     }
   </style>
@@ -102,7 +108,7 @@
   
   <div id="mainForm" style="display: none;">
     
-    <div style="margin-bottom: 20px;">
+    <div style="margin-bottom: 12px;">
       <label>Hedef Hisse Seçimi (Sadece Tekli Analiz İçin):</label>
       <select id="hisseSelect"></select>
     </div>
@@ -141,7 +147,7 @@
     </div>
     
     <!-- HİSSE SAYACI -->
-    <div id="hisseSayaci" style="text-align: center; color: #334155; font-size: 14px; margin-bottom: 12px; font-weight: 700;">
+    <div id="hisseSayaci" class="stock-counter">
       Sistemde işlenen hisse sayısı yükleniyor...
     </div>
     
