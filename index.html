@@ -194,7 +194,7 @@
   };
 
   window.onload = function() {
-    fetch('data.json', { cache: 'no-store' })
+    fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
       .then(response => {
         if (!response.ok) throw new Error("data.json yüklenemedi (" + response.status + ")");
         return response.json();
